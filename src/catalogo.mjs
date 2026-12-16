@@ -1,3 +1,5 @@
+import { lineasPrecio } from './importes.mjs'
+
 export const correo = 'rosariosgodworker@gmail.com'
 export const partes = [
   {
@@ -43,8 +45,10 @@ export const campos = [
 export function seleccion(parte, valores) {
   return parte.opciones[valores[parte.key]]
 }
-export function precio(valores) {
-  return 50 + partes.reduce((extra, parte) => extra + (seleccion(parte, valores)?.gw ? 10 : 0), 0)
+export function precio(valores, precios) {
+  if (!precios) return null
+  const cantidad = partes.filter(parte => seleccion(parte, valores)?.gw).length
+  return precios[cantidad]
 }
 export function leer(clave) {
   try { return JSON.parse(localStorage.getItem(clave)) } catch { return null }
@@ -81,13 +85,13 @@ export function referencia(t = new Date()) {
   return 'GW-' + dos(t.getFullYear() % 100) + dos(t.getMonth() + 1) + dos(t.getDate())
     + '-' + dos(t.getHours()) + dos(t.getMinutes())
 }
-export function ficha(diseno, d, ref) {
+export function ficha(diseno, d, ref, precios, envio) {
   const lineas = ['FICHA DE ROSARIO GODWORKER', 'Referencia: ' + ref, '']
   for (const parte of partes) {
     const p = seleccion(parte, diseno)
     lineas.push(parte.titulo + ': ' + p.nombre + (p.gw ? ' (fabricado para Godworker)' : ''))
   }
-  lineas.push('Precio: ' + precio(diseno) + ' €', '', 'DATOS DE ENVÍO',
+  lineas.push(...lineasPrecio(precio(diseno, precios), envio), '', 'DATOS DE ENVÍO',
     'Nombre: ' + d.nombre, 'Correo: ' + d.email)
   if (d.tel) lineas.push('Teléfono: ' + d.tel)
   lineas.push('Dirección: ' + d.dir, d.cp + ' ' + d.loc + ' (' + d.prov + ')')

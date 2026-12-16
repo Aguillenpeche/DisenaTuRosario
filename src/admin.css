@@ -1,0 +1,106 @@
+/* Administración de tarifas */
+.access,.editor{max-width:1120px}
+.access{display:grid;min-height:calc(100svh - var(--head));grid-template-columns:1.12fr 1fr;gap:8%;align-items:center;padding-block:45px}
+.access-image{display:grid;place-items:center;aspect-ratio:1 / 1.08;background:linear-gradient(125deg,#ede4d6,#fbf6ee 50%,#e0d4c3);border-radius:16px}
+.access-image:before{content:'';position:absolute;inset:-12% -25% auto auto;background:url(../media/olivo.svg) no-repeat center/contain;filter:blur(13px);width:90%;height:80%;opacity:.25;z-index:-1}
+.access-image img{width:87%}
+.access-copy{max-width:410px}
+.access h1,.editor h1{font-size:clamp(42px,4.6vw,65px);margin:14px 0;line-height:1.02;white-space:normal}
+.access-copy>p:not(.eyebrow),.editor-note{font-size:16px;line-height:1.66;color:var(--muted);text-wrap:pretty}
+.access form{margin-top:28px}
+.access-copy label,.shipping-edit label{font-size:14px;font-weight:680;display:block}
+.access form .primary{margin-top:18px;width:100%}
+.password,.money,.shipping-edit input[name=modalidad]{background:white;border:1px solid #cfc4b7;border-radius:7px;display:flex;align-items:center;transition:border-color .15s,box-shadow .15s}
+.password{margin-top:7px;padding:2px 4px 2px 15px}
+.password:focus-within,.money:focus-within,.shipping-edit input[name=modalidad]:focus{box-shadow:0 0 0 3px #8e273415;border-color:var(--wine)}
+.password input,.money input{font-size:17px;border:none;padding:0;outline:none;width:100%;min-width:0;min-height:48px;color:var(--ink);background:transparent}
+.password button{flex:none;padding-inline:12px;font-size:13px;color:var(--wine);font-weight:750;min-height:44px}
+.danger,.success{font-size:14px;color:var(--wine);margin-top:12px;font-weight:610}
+.success{color:#2c6548}
+.editor{padding:54px 0 85px}
+.price-layout{display:grid;grid-template-columns:1.65fr 1fr;gap:7%;margin:32px 0}
+.price-layout>form{min-width:0}
+.price-lines{border-top:1px solid var(--rule)}
+.price-line,.price-line label,.price-actions,.past{display:flex;align-items:center;gap:18px}
+.price-line,.past{justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--rule)}
+.price-line label{line-height:1.35;cursor:pointer}
+.price-line b,.price-line small,.past b,.past span{display:block}
+.price-line b{font-size:16px}
+.price-line small,.past span{color:var(--muted);font-size:13px;margin-top:5px}
+.pair{position:relative;display:flex;align-items:center;gap:6px;justify-content:center;background:#f1ece2;width:85px;height:75px;border-radius:8px;overflow:hidden;flex-shrink:0}
+.pair img{height:72%;transform:rotate(-10deg);filter:drop-shadow(-2px 2px 1px #21170d33)}
+.pair img+img{height:44%;transform:rotate(12deg)}
+.pair.leather img{transform:none;width:100%;height:100%;object-fit:cover}
+.money{padding:0 13px 0 6px;gap:8px;width:120px;flex:none;color:var(--muted);font-size:17px}
+.money input{text-align:right;font-size:18px;font-weight:670;font-variant-numeric:tabular-nums}
+.money input[aria-invalid=true]{color:var(--wine)}
+.help-price,.shipping-edit p{font-size:14px;line-height:1.6;color:var(--muted);margin-top:12px}
+.price-preview{align-self:start;position:sticky;top:calc(var(--head) + 12px);background:#f3eee6;border-radius:14px;overflow:hidden}
+.mini-product{height:clamp(135px,21vh,228px);display:grid;place-items:center;background:linear-gradient(137deg,#e4d7c2,#faf5eb,#e1d3bd)}
+.mini-product img{height:89%;width:100%;object-fit:contain;position:absolute}
+.mini-copy{padding:26px 30px}
+.mini-copy h2,.shipping-edit h2{font-size:36px}
+.mini-copy p{font-size:13px;color:var(--muted);margin-top:9px}
+.mini-copy dl{margin:15px 0;font-size:14px}
+.mini-copy dl>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #dcd0c1}
+.mini-copy dd{text-align:right}
+.mini-copy del{color:var(--muted);margin-right:10px;font-size:13px;white-space:nowrap}
+.mini-copy strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini-copy a,.undo,.backup,.remove,.add-rate{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--wine);font-weight:720}
+.mini-copy a{margin-top:10px;min-height:32px}
+.mini-shipping{font-size:13px}
+.mini-shipping span{display:block;overflow-wrap:anywhere;margin-top:3px;color:var(--muted)}
+.shipping-edit{margin:38px 0 23px}
+.shipping-edit fieldset{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:6px 15px;border-bottom:1px solid var(--rule);padding:0 0 8px}
+.shipping-edit input[name=modalidad]{height:50px;padding:9px 10px;width:100%;font-size:16px;outline:none;font-weight:500;min-width:0}
+.shipping-edit fieldset label{min-width:0}
+.shipping-edit fieldset label>span,.shipping-edit input[name=modalidad]{margin-top:6px}
+.shipping-edit .show-rate{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:580}
+.show-rate input{accent-color:var(--wine);margin:0;width:18px;height:18px;flex-shrink:0}
+.remove{justify-self:end;font-size:13px;font-weight:650}
+.shipping-edit .no-rate{padding:12px 15px;border-radius:6px;background:#f4efe6;color:#554536}
+.add-rate{margin-top:12px}
+.price-actions{gap:29px;padding-top:20px;border-top:1px solid var(--rule)}
+.price-history{border-bottom:1px solid var(--rule)}
+.past{padding-bottom:22px}
+.past div{overflow-wrap:anywhere;min-width:0}
+.past .secondary{min-height:45px}
+.backup{font-size:13px;margin-top:14px}
+@media(max-width:980px){
+  .price-layout{gap:4%;grid-template-columns:1.5fr 1fr}
+  .mini-copy{padding:20px}
+  .price-line,.price-line label{gap:11px}
+  .pair{width:65px;height:61px}
+  .money{width:102px;gap:5px;padding-right:10px}
+  .price-line b{font-size:15px}
+  .shipping-edit fieldset{grid-template-columns:minmax(0,1fr) 102px;column-gap:11px}
+  .access{gap:5%}
+}
+@media(max-width:740px){
+  .access{display:flex;flex-direction:column;gap:29px;padding:24px 0 48px;min-height:auto}
+  .access-image{width:100%;height:clamp(135px,28svh,260px);aspect-ratio:auto}
+  .access-image img{position:absolute;width:100%;height:90%;object-fit:contain}
+  .access-copy{max-width:none;width:100%}
+  .access h1,.editor h1{font-size:clamp(38px,10vw,55px);margin:12px 0 11px}
+  .access h1 em,.editor h1 em{margin:0}
+  .access-copy>p:not(.eyebrow),.editor-note{font-size:15px}
+  .access form{margin-top:20px}
+  .editor{padding-top:30px}
+  .price-layout{display:block;margin:23px 0 30px}
+  .price-preview{margin-top:26px;position:relative;top:auto}
+  .mini-product{display:none}
+  .mini-copy h2,.shipping-edit h2{font-size:31px}
+  .price-line{padding:14px 0}
+  .price-line b{font-size:14px}
+  .price-line small{font-size:12px}
+  .pair{height:52px;width:54px;gap:3px}
+  .money{width:95px}
+  .money input{font-size:16px}
+  .shipping-edit fieldset{grid-template-columns:minmax(0,1fr) 95px}
+  .help-price,.shipping-edit p{font-size:13px}
+  .price-actions{gap:17px;justify-content:space-between}
+  .price-actions .primary{padding:12px 17px;gap:10px;font-size:14px}
+  .past{align-items:start;flex-direction:column;gap:10px}
+  .past .secondary{font-size:13px;padding:9px 13px}
+}
+@media(max-width:360px){.pair{display:none}.price-actions .primary svg{display:none}}

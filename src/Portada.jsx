@@ -1,4 +1,6 @@
+import Escapulario from './escapulario.jsx'
 import React, { useEffect, useRef, useState } from 'react'
+import { euros } from './importes.mjs'
 import { correo, partes } from './catalogo.mjs'
 import { Icon, Logo, Modal, dos, imagen, swipe } from './UI.jsx'
 
@@ -46,7 +48,7 @@ function Galeria() {
   </section>
 }
 
-const enlaces = [['inicio', 'Inicio'], ['piezas', 'Las piezas'], ['taller', 'El taller'], ['preguntas', 'Preguntas frecuentes']]
+const enlaces = [['inicio', 'Inicio'], ['piezas', 'Las piezas'], ['escapularios', 'Escapularios'], ['taller', 'El taller'], ['preguntas', 'Preguntas']]
 export function Cabecera({ paso, cambiar, empezado, continuar }) {
   const [menu, setMenu] = useState(false)
   const [actual, setActual] = useState('inicio')
@@ -106,8 +108,16 @@ const motivos = [
   ['reparar', 'Reparación gratuita', 'Si se rompe el paracord']
 ]
 const muestras = [['cr2', 'cr0','cr3'], ['ce3','ce2','ce0'], ['cu0','cu1','cu4','cu2','cu3'], ['pa0','pa1','pa2','pa3']]
-const preguntas = [
-  ['¿Cuánto cuesta mi rosario?', <>La base son <b>50 €</b>. El crucifijo Clásico y los centros San José con el Niño y Milagrosa I se fabrican para Godworker. Si eliges una de estas piezas, el rosario cuesta <b>60 €</b>. Con dos, <b>70 €</b>. La madera y el color del paracord no cambian el precio.</>],
+function PrecioExplicado({precios}) {
+  if (!precios) return <>Escríbenos a <a href={'mailto:' + correo}>{correo}</a> para consultar la tarifa del taller.</>
+  return <>El crucifijo Clásico y los centros San José con el Niño y Milagrosa I se fabrican para Godworker.
+    El rosario cuesta <b>{euros(precios[0])}</b> si no eliges ninguna de estas piezas,
+    {' '}<b>{euros(precios[1])}</b> con una y <b>{euros(precios[2])}</b> con dos.
+    La madera y el color del paracord no cambian el precio.</>
+}
+
+const preguntas = precios => [
+  ['¿Cuánto cuesta mi rosario?', <PrecioExplicado precios={precios}/>],
   ['¿Cómo hago el pedido?', 'Combina las cuatro piezas, completa los datos de envío y revisa la ficha. Al pulsar «Abrir mi correo» aparecerá un borrador. Envíalo y te responderemos para confirmar el pedido y el envío. El pago se acuerda con el taller.'],
   ['¿Puedo guardar mi diseño?', 'Tu selección se guarda en este navegador si tienes habilitado el almacenamiento local. Vuelve a «Mi diseño» para continuar donde lo dejaste. Puedes elegir si quieres recordar también los datos de envío.'],
   ['¿A dónde enviáis?', 'Enviamos a toda España. Si necesitas el rosario para una fecha concreta, indícalo en las notas de tu pedido para que podamos confirmártela.'],
@@ -150,7 +160,7 @@ function Taller({empezar}) {
   </section>
 }
 
-export default function Portada({cambiar}) {
+export default function Portada({cambiar, precios, escapulario, ...transporte}) {
   return <>
     <main>
       <section id="inicio" className="hero stone">
@@ -162,7 +172,7 @@ export default function Portada({cambiar}) {
             <p className="lead">Elige el crucifijo, la medalla, la madera y el cordón. Nosotros lo anudamos a mano para ti.</p>
             <div className="hero-actions">
               <button className="primary" onClick={() => cambiar(1)}>Diseñar mi rosario <Icon name="adelante" size={23}/></button>
-              <span className="from">Desde <strong>50 €</strong></span>
+              {precios && <span className="from">Desde <strong>{euros(Math.min(...precios))}</strong></span>}
             </div>
           </div>
           <Galeria />
@@ -172,16 +182,18 @@ export default function Portada({cambiar}) {
         {motivos.map(([icono,titulo,sub]) => <div key={icono}><Icon name={icono} size={33}/><div><b>{titulo}</b><span>{sub}</span></div></div>)}
       </div></div>
       <Piezas cambiar={cambiar}/>
+      <Escapulario precio={escapulario} {...transporte}/>
       <Taller empezar={() => cambiar(1)}/>
       <section className="wrap padded faq" id="preguntas">
         <div><p className="eyebrow">Antes de encargarlo</p><h2>Preguntas<br/> <em>frecuentes</em></h2></div>
-        <div>{preguntas.map(([q, a]) => <details key={q}><summary>{q}<Icon name="mas" size={20}/></summary><p>{a}</p></details>)}</div>
+        <div>{preguntas(precios).map(([q, a]) => <details key={q}><summary>{q}<Icon name="mas" size={20}/></summary><p>{a}</p></details>)}</div>
       </section>
     </main>
     <footer id="contacto"><div className="wrap">
       <Logo/>
       <a href={'mailto:' + correo}><Icon name="correo" size={18}/>{correo}</a>
       <a href="https://www.instagram.com/rosariosgodworker/" target="_blank" rel="noopener noreferrer"><Icon name="instagram" size={18}/>@rosariosgodworker</a>
+      <a className="admin-link" href={import.meta.env.DEV ? '../admin/' : './admin/'}>Administración</a>
       <a className="round" href="#inicio" aria-label="Volver arriba"><Icon name="arriba"/></a>
     </div></footer>
   </>

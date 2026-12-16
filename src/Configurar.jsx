@@ -1,21 +1,25 @@
+import { Desglose, Modalidades } from './Envios.jsx'
 import React, { useEffect, useRef, useState } from 'react'
 import { Icon, dos, imagen } from './UI.jsx'
 import { campos, partes, precio, seleccion, validar, correo, mailto, ficha } from './catalogo.mjs'
+import { euros, etiqueta } from './importes.mjs'
 import Vista from './Rosario.jsx'
 
 const titulos = ['Elige el crucifijo', 'Elige el centro', 'Elige la madera', 'Elige el paracord']
 const proximos = ['Centro', 'Cuentas', 'Paracord', 'Datos de envío']
 
-function Controles({ atras, children, diseno }) {
+function Controles({ atras, children, diseno, precios, envio }) {
+  const base = precio(diseno, precios)
   return <div className="controls">
     <button className="round" onClick={atras} type="button" aria-label="Atrás"><Icon name="atras"/></button>
-    <div className="cost" role="status"><small>Tu rosario</small><strong>{precio(diseno)} €</strong></div>
+    <div className="cost" role="status"><small>{envio ? "Total" : "Tu rosario"}</small><strong>{euros(base == null ? null : base + (envio?.precio || 0))}</strong></div>
     {children}
   </div>
 }
 
-export function Configurar({paso, cambiar, diseno, elegir, editando, guardado}) {
+export function Configurar({precios, paso, cambiar, diseno, elegir, editando, guardado}) {
   const parte = partes[paso - 1]
+  const otraEspecial = seleccion(partes[paso === 1 ? 1 : 0], diseno)?.gw
   return <main className="wrap designer">
     <Vista diseno={diseno} parte={parte}/>
     <div className="options-area">
@@ -34,16 +38,17 @@ export function Configurar({paso, cambiar, diseno, elegir, editando, guardado}) 
             <span className="tick"><Icon name="check" size={14}/></span>
             <span className="piece"><img src={imagen(parte.prefijo + indice)} alt=""/></span>
             <b>{opcion.nombre}</b>
-            {opcion.gw && <small>Godworker +10 €</small>}
+            {opcion.gw && <small>{etiqueta(precios, otraEspecial)}</small>}
             {opcion.detalle && <small className="description">{opcion.detalle}</small>}
           </label>)}
         </div>
         <p className="hint">{!guardado ? 'El navegador no permite guardar el diseño. Puedes continuar sin salir de la web.' :
-          paso <= 2 ? 'Precio base de 50 € más 10 € por cada pieza Godworker.' :
+          paso <= 2 && precios ? <>Sin piezas Godworker, {euros(precios[0])}. Con una, {euros(precios[1])}. Con dos, {euros(precios[2])}.</> :
+          paso <= 2 ? 'El taller te confirmará el importe por correo.' :
           paso === 3 ? 'El tono y la veta de cada cuenta varían con la madera natural.' :
           'Si se rompe el paracord, lo reparamos gratis.'}</p>
       </section>
-      <Controles diseno={diseno} atras={() => cambiar(editando ? 6 : paso - 1)}>
+      <Controles precios={precios} diseno={diseno} atras={() => cambiar(editando ? 6 : paso - 1)}>
         <button className="primary" onClick={() => cambiar(editando ? 6 : paso + 1)}>
           {editando ? 'Volver a mi ficha' : proximos[paso - 1]} <Icon name="adelante" size={20}/>
         </button>
@@ -52,7 +57,7 @@ export function Configurar({paso, cambiar, diseno, elegir, editando, guardado}) 
   </main>
 }
 
-export function Datos({cambiar, diseno, datos, actualizar, recordar, memorizar, guardado, revisar}) {
+export function Datos({envios, envio, elegirEnvio, precios, cambiar, diseno, datos, actualizar, recordar, memorizar, guardado, revisar}) {
   const [errores, marcar] = useState({})
   const formulario = useRef(null)
   const enviar = e => {
@@ -76,6 +81,7 @@ export function Datos({cambiar, diseno, datos, actualizar, recordar, memorizar, 
       <p className="eyebrow">Envíos a toda España</p>
       <h1 tabIndex="-1">Datos de envío</h1>
       <p className="sub">Usaremos estos datos para confirmar el pedido y enviarte el rosario. Podrás revisarlos antes de abrir tu correo.</p>
+      <Modalidades opciones={envios} elegido={envio} elegir={elegirEnvio}/>
       <div className="fields">
         {campos.map(([key,label,completar,requerido]) => {
           const Campo = key === 'nota' ? 'textarea' : 'input'
@@ -96,16 +102,17 @@ export function Datos({cambiar, diseno, datos, actualizar, recordar, memorizar, 
       </div>
       <label className="remember"><input type="checkbox" checked={recordar} onChange={e => memorizar(e.target.checked)}/>Recordar mis datos en este dispositivo</label>
       {recordar && !guardado && <p role="status" className="error">El navegador no permite guardar estos datos.</p>}
-      <Controles diseno={diseno} atras={() => cambiar(4)}>
+      <Desglose base={precio(diseno, precios)} envio={envio}/>
+      <Controles precios={precios} diseno={diseno} envio={envio} atras={() => cambiar(4)}>
         <button type="submit" className="primary">Revisar ficha <Icon name="adelante" size={20}/></button>
       </Controles>
     </form>
   </main>
 }
 
-export function Resumen({diseno, datos, referencia, cambiar}) {
+export function Resumen({envio, precios, diseno, datos, referencia, cambiar}) {
   const d = Object.fromEntries(Object.entries(datos).map(([k, v]) => [k, v.trim()]))
-  const texto = ficha(diseno, d, referencia)
+  const texto = ficha(diseno, d, referencia, precios, envio)
   const [mensaje, aviso] = useState('')
   const [manual, mostrar] = useState(false)
   const area = useRef(null)
@@ -137,7 +144,7 @@ export function Resumen({diseno, datos, referencia, cambiar}) {
             <button onClick={() => cambiar(5)} aria-label="Cambiar datos de envío"><Icon name="editar" size={17}/></button></dd>
         </div>
       </dl>
-      <div className="sum"><span>Precio del rosario</span><strong>{precio(diseno)} €</strong></div>
+      <Desglose base={precio(diseno, precios)} envio={envio}/>
     </div>
     <div className="send">
       <Vista diseno={diseno}/>

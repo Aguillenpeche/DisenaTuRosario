@@ -27,7 +27,7 @@ export function Icon({ name, size = 21, filled = false }) {
   </svg>
 }
 
-export const imagen = id => (import.meta.env.DEV ? '../media/' : './media/') + id + '.webp'
+export const imagen = id => (import.meta.env.DEV || location.pathname.includes('/admin/') ? '../media/' : './media/') + id + '.webp'
 export const dos = n => String(n).padStart(2, '0')
 
 export function Logo({ inicio }) {

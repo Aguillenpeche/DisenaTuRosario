@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { guardar, leer, datosGuardados, disenoGuardado, ejemplo, referencia, validar } from './catalogo.mjs'
+import { leerTarifa } from './tarifas.mjs'
 import Portada, { Cabecera } from './Portada.jsx'
 import { Configurar, Datos, Resumen } from './Configurar.jsx'
 
@@ -24,11 +25,53 @@ function iniciando(datos) {
   return 0
 }
 
+function useTarifa(paso) {
+  const [tarifa, mostrar] = useState(null)
+  const [error, avisar] = useState(false)
+  const [revision, refrescar] = useState(0)
+  const resumen = paso === 6
+  useEffect(() => {
+    let activa = true, pendiente = false
+    async function consultar() {
+      if (pendiente || document.visibilityState === 'hidden') return
+      pendiente = true
+      try {
+        const nueva = await leerTarifa()
+        if (activa) {
+          mostrar(prev => !prev || nueva.version > prev.version ? nueva : prev)
+          avisar(false)
+        }
+      } catch {
+        if (activa) avisar(true)
+      } finally { pendiente = false }
+    }
+    consultar()
+    const reloj = setInterval(consultar, 60000)
+    document.addEventListener('visibilitychange', consultar)
+    window.addEventListener('online', consultar)
+    window.addEventListener('focus', consultar)
+    return () => {
+      activa = false
+      clearInterval(reloj)
+      document.removeEventListener('visibilitychange', consultar)
+      window.removeEventListener('online', consultar)
+      window.removeEventListener('focus', consultar)
+    }
+  }, [revision, resumen])
+  return { tarifa:error ? null : tarifa, error, intentar:() => refrescar(n => n+1) }
+}
+
 function App() {
   const [diseno, actualizar] = useState(inicial)
   const [datos, actualizarDatos] = useState(() => datosGuardados(anterior))
   const [recordar, memorizar] = useState(!!anterior)
   const [paso, ir] = useState(() => iniciando(datos))
+  const { tarifa, error, intentar } = useTarifa(paso)
+  const precios = tarifa?.precios
+  const [metodo, elegirEnvio] = useState('')
+  const envios = tarifa?.envios || []
+  const envio = envios.find(e => e.id === metodo) || envios[0]
+  const transporte = { envio, envios, elegirEnvio }
   const [retomar, reanudar] = useState(ultimo)
   const [editando, editar] = useState(false)
   const [activo, activar] = useState(empezado || !!paso)
@@ -78,11 +121,12 @@ function App() {
   const elegir = (key,n) => actualizar(prev => ({ ...prev, [key]:n }))
   return <>
     <Cabecera paso={paso} cambiar={cambiar} empezado={activo} continuar={() => cambiar(retomar)}/>
-    {!paso && <Portada cambiar={cambiar}/>}
-    {paso >= 1 && paso <= 4 && <Configurar {...{paso, cambiar, diseno, elegir, editando}} guardado={guardadoOk}/>}
-    {paso === 5 && <Datos {...{cambiar, diseno, datos, recordar, memorizar}} actualizar={actualizarDatos}
+    {error && <div className="price-error" role="status">No hemos podido comprobar los precios. <button onClick={intentar}>Reintentar</button></div>}
+    {!paso && <Portada cambiar={cambiar} {...transporte} precios={precios} escapulario={tarifa?.escapulario}/>}
+    {paso >= 1 && paso <= 4 && <Configurar {...{precios, paso, cambiar, diseno, elegir, editando}} guardado={guardadoOk}/>}
+    {paso === 5 && <Datos {...transporte} {...{precios, cambiar, diseno, datos, recordar, memorizar}} actualizar={actualizarDatos}
       guardado={datosOk} revisar={() => cambiar(6)}/>}
-    {paso === 6 && <Resumen {...{cambiar, diseno, datos}} referencia={ref}/>}
+    {paso === 6 && <Resumen envio={envio} {...{precios, cambiar, diseno, datos}} referencia={ref}/>}
   </>
 }
 
