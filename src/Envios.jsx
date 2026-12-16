@@ -1,14 +1,22 @@
 import React from 'react'
+import { Icon } from './UI.jsx'
 import { euros, porte } from './importes.mjs'
 
 export function Modalidades({opciones, elegido, elegir}) {
+  if (opciones === undefined) return <p className="pending" role="status">Consultando tarifas de envío…</p>
+  if (opciones === null) return <p className="pending">No se han podido consultar los gastos de envío.</p>
   if (!opciones.length) return <p className="pending">Gastos de envío pendientes de confirmar por el taller.</p>
   return <fieldset className="methods">
-    <legend>Gastos de envío</legend>
-    {opciones.map(op => <label key={op.id} className={op.id===elegido?.id ? 'chosen' : ''}>
-      <input type="radio" name="transporte" checked={op.id===elegido?.id} onChange={()=>elegir(op.id)}/>
-      <span>{op.nombre}</span><b>{porte(op)}</b>
-    </label>)}
+    <legend>{opciones.length > 1 ? 'Elige la tarifa de envío' : 'Tarifa de envío'}</legend>
+    {opciones.map(op => {
+      const activa = op.id === elegido?.id
+      return <button key={op.id} type="button" className="shipping-rate" aria-pressed={activa}
+        onClick={() => elegir(op.id)}>
+        <span className="rate-check" aria-hidden="true">{activa && <Icon name="check" size={16}/>}</span>
+        <span className="rate-name">{op.nombre}</span>
+        <b>{porte(op)}</b>
+      </button>
+    })}
   </fieldset>
 }
 

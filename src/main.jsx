@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { guardar, leer, datosGuardados, disenoGuardado, ejemplo, referencia, validar } from './catalogo.mjs'
 import { leerTarifa } from './tarifas.mjs'
+import { tarifaElegida } from './importes.mjs'
 import Portada, { Cabecera } from './Portada.jsx'
 import { Configurar, Datos, Resumen } from './Configurar.jsx'
 
@@ -29,7 +30,7 @@ function useTarifa(paso) {
   const [tarifa, mostrar] = useState(null)
   const [error, avisar] = useState(false)
   const [revision, refrescar] = useState(0)
-  const resumen = paso === 6
+  const etapaEnvio = paso >= 5 ? paso : 0
   useEffect(() => {
     let activa = true, pendiente = false
     async function consultar() {
@@ -57,8 +58,14 @@ function useTarifa(paso) {
       window.removeEventListener('online', consultar)
       window.removeEventListener('focus', consultar)
     }
-  }, [revision, resumen])
+  }, [revision, etapaEnvio])
   return { tarifa:error ? null : tarifa, error, intentar:() => refrescar(n => n+1) }
+}
+
+// Mantiene la elección al recargar esta pestaña. El precio siempre procede de la tarifa vigente.
+const claveEnvio = 'gw-envio'
+function envioAnterior() {
+  try { return sessionStorage.getItem(claveEnvio) || '' } catch { return '' }
 }
 
 function App() {
@@ -68,9 +75,19 @@ function App() {
   const [paso, ir] = useState(() => iniciando(datos))
   const { tarifa, error, intentar } = useTarifa(paso)
   const precios = tarifa?.precios
-  const [metodo, elegirEnvio] = useState('')
-  const envios = tarifa?.envios || []
-  const envio = envios.find(e => e.id === metodo) || envios[0]
+  const [metodo, seleccionar] = useState(envioAnterior)
+  const envios = tarifa?.envios ?? (error ? null : undefined)
+  const envio = tarifaElegida(envios, metodo)
+  function elegirEnvio(id) {
+    seleccionar(id)
+    try { sessionStorage.setItem(claveEnvio, id) } catch { /* La selección sigue en React. */ }
+  }
+  useEffect(() => {
+    if (envios && metodo && envio?.id !== metodo) {
+      seleccionar('')
+      try { sessionStorage.removeItem(claveEnvio) } catch { /* Almacenamiento desactivado. */ }
+    }
+  }, [metodo, envio, envios])
   const transporte = { envio, envios, elegirEnvio }
   const [retomar, reanudar] = useState(ultimo)
   const [editando, editar] = useState(false)
@@ -126,7 +143,7 @@ function App() {
     {paso >= 1 && paso <= 4 && <Configurar {...{precios, paso, cambiar, diseno, elegir, editando}} guardado={guardadoOk}/>}
     {paso === 5 && <Datos {...transporte} {...{precios, cambiar, diseno, datos, recordar, memorizar}} actualizar={actualizarDatos}
       guardado={datosOk} revisar={() => cambiar(6)}/>}
-    {paso === 6 && <Resumen envio={envio} {...{precios, cambiar, diseno, datos}} referencia={ref}/>}
+    {paso === 6 && <Resumen {...transporte} {...{precios, cambiar, diseno, datos}} referencia={ref}/>}
   </>
 }
 

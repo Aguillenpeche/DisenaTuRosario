@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { partes, precio, disenoGuardado, datosGuardados, validar, referencia, ficha, mailto } from '../src/catalogo.mjs'
 
-import { centimos, lineasPrecio } from '../src/importes.mjs'
+import { centimos, lineasPrecio, tarifaElegida } from '../src/importes.mjs'
 const iniciales = [5000,6000,7000]
 
 test('Las 21 piezas tienen fotografía', () => {
@@ -60,4 +60,20 @@ test('El taller puede ajustar en céntimos cada precio y el importe del envío',
   assert.deepEqual(lineasPrecio(1500), ['Subtotal: 15 €', 'Envío: Por confirmar'])
   assert.deepEqual(lineasPrecio(1500, { nombre:'Oficina', precio:0 }), ['Subtotal: 15 €', 'Envío · Oficina: Gratis', 'Total: 15 €'])
   assert.deepEqual(lineasPrecio(1500, { nombre:'Domicilio', precio:385 }), ['Subtotal: 15 €', 'Envío · Domicilio: 3,85 €', 'Total: 18,85 €'])
+})
+
+test('El pedido conserva el envío por identificador y relee su precio al actualizar las tarifas', () => {
+  const general = { id:'base', nombre:'General', precio:490 }
+  const urgente = { id:'rapido', nombre:'Urgente', precio:1800 }
+  assert.equal(tarifaElegida([], 'rapido'), undefined)
+  assert.equal(tarifaElegida(null, 'rapido'), undefined)
+  assert.equal(tarifaElegida([general, urgente], ''), general)
+  assert.equal(tarifaElegida([general, urgente], 'rapido'), urgente)
+  assert.equal(tarifaElegida([urgente, general], 'rapido'), urgente)
+  assert.equal(tarifaElegida([general], 'rapido'), general)
+  const nueva = tarifaElegida([general, {...urgente,precio:1790}], 'rapido')
+  assert.equal(nueva.precio, 1790)
+  const fichaFinal = ficha({ cruz:1, centro:0, cuentas:0, paracord:0 }, d, 'GW-test', iniciales, nueva)
+  assert.ok(fichaFinal.includes('Envío · Urgente: 17,90 €'))
+  assert.ok(fichaFinal.includes('Total: 67,90 €'))
 })

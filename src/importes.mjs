@@ -30,6 +30,10 @@ export function etiqueta(precios, otraEspecial) {
   return 'Godworker ' + (diferencia > 0 ? '+' : '−') + euros(Math.abs(diferencia))
 }
 
+export function tarifaElegida(opciones, id) {
+  return opciones?.find(op => op.id === id) ?? opciones?.[0]
+}
+
 export function porte(envio) {
   if (!envio) return 'Por confirmar'
   return envio.precio === 0 ? 'Gratis' : euros(envio.precio)

@@ -110,12 +110,13 @@ export function Datos({envios, envio, elegirEnvio, precios, cambiar, diseno, dat
   </main>
 }
 
-export function Resumen({envio, precios, diseno, datos, referencia, cambiar}) {
+export function Resumen({envio, envios, elegirEnvio, precios, diseno, datos, referencia, cambiar}) {
   const d = Object.fromEntries(Object.entries(datos).map(([k, v]) => [k, v.trim()]))
   const texto = ficha(diseno, d, referencia, precios, envio)
   const [mensaje, aviso] = useState('')
   const [manual, mostrar] = useState(false)
   const area = useRef(null)
+  useEffect(() => { aviso(''); mostrar(false) }, [texto])
   useEffect(() => { if (manual) area.current.select() }, [manual])
   async function copiar() {
     try {
@@ -144,6 +145,7 @@ export function Resumen({envio, precios, diseno, datos, referencia, cambiar}) {
             <button onClick={() => cambiar(5)} aria-label="Cambiar datos de envío"><Icon name="editar" size={17}/></button></dd>
         </div>
       </dl>
+      <Modalidades opciones={envios} elegido={envio} elegir={elegirEnvio}/>
       <Desglose base={precio(diseno, precios)} envio={envio}/>
     </div>
     <div className="send">

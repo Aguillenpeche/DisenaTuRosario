@@ -367,7 +367,7 @@ footer svg{color:var(--wine)}
 .receipt dd{display:flex;align-items:center;gap:16px;min-width:0;font-size:15px;font-weight:700;line-height:1.5}
 .receipt img{width:38px;height:50px;object-fit:contain}
 .receipt dd span{overflow-wrap:anywhere}
-.receipt button{display:grid;place-items:center;margin-left:auto;width:44px;height:44px;flex-shrink:0;color:var(--wine)}
+.receipt dd button{display:grid;place-items:center;margin-left:auto;width:44px;height:44px;flex-shrink:0;color:var(--wine)}
 .receipt small{display:block;color:var(--muted);margin:3px 0;font-weight:520;font-size:13px}
 .receipt .notes{white-space:pre-wrap;margin:8px 0}
 .sum,.send-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -387,7 +387,7 @@ footer svg{color:var(--wine)}
 @media(hover:hover){
   .option:hover{border-color:#b59782}
   .option:not(.selected):hover .piece img{scale:1.05}
-  .tabs button:hover,.receipt button:hover{color:var(--wine)}
+  .tabs button:hover,.receipt dd button:hover{color:var(--wine)}
 }
 @media(min-width:741px) and (max-width:1120px){
   .designer,.review,.shipping{gap:4%}
@@ -505,12 +505,17 @@ footer svg{color:var(--wine)}
 .scapular-zoom .modal-body>div>img{margin:auto;max-height:68vh;max-height:68dvh;object-fit:contain}
 .pending{font-size:14px;color:#685949;margin:15px 0 0}
 .methods,.shipping-edit fieldset{margin:20px 0 0;padding:0;border:0;min-width:0}
-.methods legend{padding:0 0 8px;font-size:14px;font-weight:700}
-.methods label,.breakdown>div{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.methods label{padding:12px;background:#fffdf9;border:1px solid #d5ccbf;font-size:14px;border-radius:7px;cursor:pointer;margin-bottom:8px}
-.methods label.chosen{border-color:var(--wine)}
-.methods input{accent-color:var(--wine);margin:0;width:17px;height:17px;flex:none}
-.methods label span{margin-right:auto;overflow-wrap:anywhere}
+.methods legend{padding:0 0 10px;font-size:15px;font-weight:720}
+.shipping-rate,.breakdown>div{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.shipping-rate{width:100%;min-height:54px;padding:12px 15px;text-align:left;background:#fffdf9;border:1px solid #d5ccbf;font-size:15px;font-weight:620;border-radius:8px;cursor:pointer;scroll-margin-block:14px 100px}
+.shipping-rate+.shipping-rate{margin-top:9px}
+.shipping-rate[aria-pressed=true]{border-color:var(--wine);box-shadow:inset 0 0 0 .5px var(--wine);background:#fff5f3;color:var(--deep)}
+.rate-check{flex:none;width:21px;height:21px;display:grid;place-items:center;border:1.5px solid #ab9e8d;border-radius:50%;background:white}
+.shipping-rate[aria-pressed=true] .rate-check{background:var(--wine);color:white;border-color:var(--wine)}
+.rate-check svg{stroke-width:2.7}
+.rate-name{min-width:0;margin-right:auto;overflow-wrap:anywhere}
+@media(hover:hover){.shipping-rate:hover{border-color:var(--wine)}}
+@media(max-width:365px){.shipping-rate{font-size:14px;padding:10px 12px}}
 .methods b,.breakdown b{white-space:nowrap;flex-shrink:0}
 .breakdown{border-block:1px solid var(--rule);padding:11px 0;margin:17px 0;font-size:14px}
 .breakdown>div{padding-block:3px;overflow-wrap:anywhere}
